@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <title>Vocabulary Ledger · Science & Society</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap');
+
+        :root {
+            --ledger: #16342a;
+            --ledger-deep: #0f241c;
+            --paper: #f4efe1;
+            --paper-shadow: #e3dcc7;
+            --ink: #1d2f2a;
+            --gold: #c9a227;
+            --gold-soft: #e3c766;
+            --red-stamp: #8a3b2f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            height: 100%;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at top, #1f4a3b 0%, var(--ledger) 55%, var(--ledger-deep) 100%);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+            color: var(--paper);
+        }
+
+        .deck-wrap {
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .deck-header {
+            text-align: center;
+        }
+        .deck-header .eyebrow {
+            font-family: 'IBM Plex Mono', monospace;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            font-size: 11px;
+            color: var(--gold-soft);
+            opacity: .85;
+        }
+        .deck-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 28px;
+            margin: 6px 0 0;
+            color: var(--paper);
+        }
+
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 340px;
+            perspective: 1600px;
+        }
+
+        .stack-deco {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            background: var(--paper-shadow);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
+        }
+        .stack-deco.d1 {
+            transform: rotate(-4deg) translateY(6px);
+            opacity: .55;
+        }
+        .stack-deco.d2 {
+            transform: rotate(3deg) translateY(10px);
+            opacity: .35;
+        }
+
+        .card {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform .55s cubic-bezier(.2, .8, .2, 1);
+        }
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .face {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            backface-visibility: hidden;
+            background: var(--paper);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .4);
+            padding: 26px 28px;
+            display: flex;
+            flex-direction: column;
+            background-image: repeating-linear-gradient(180deg, transparent, transparent 27px, rgba(29, 47, 42, .06) 28px);
+        }
+        .face::before {
+            content: "";
+            position: absolute;
+            left: 46px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(138, 59, 47, .25);
+        }
+
+        .face-back {
+            transform: rotateY(180deg);
+        }
+
+        .card-index {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            color: var(--ink);
+            opacity: .55;
+            letter-spacing: .08em;
+        }
+
+        .pos-stamp {
+            position: absolute;
+            top: 20px;
+            right: 22px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--red-stamp);
+            border: 1.5px solid var(--red-stamp);
+            border-radius: 999px;
+            padding: 3px 10px;
+            transform: rotate(6deg);
+            opacity: .85;
+        }
+
+        .front-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 10px;
+            padding-left: 20px;
+        }
+
+        .headword {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 36px;
+            color: var(--ink);
+            line-height: 1.1;
+        }
+        .ipa {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 16px;
+            color: var(--red-stamp);
+            letter-spacing: .02em;
+        }
+        .flip-hint {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--ink);
+            opacity: .4;
+            text-align: center;
+            margin-top: 6px;
+        }
+
+        .back-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+            padding-left: 20px;
+            overflow: auto;
+        }
+        .meaning-vi {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            font-size: 20px;
+            color: var(--ink);
+        }
+        .example {
+            font-size: 14px;
+            color: var(--ink);
+            opacity: .85;
+            line-height: 1.5;
+            font-style: italic;
+            border-left: 2px solid var(--gold);
+            padding-left: 10px;
+        }
+        .example-vi {
+            font-size: 13px;
+            color: var(--ink);
+            opacity: .65;
+            line-height: 1.5;
+            font-style: normal;
+            border-left: 2px solid var(--gold);
+            padding-left: 10px;
+            margin-top: -6px;
+        }
+        .word-again {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            color: var(--ink);
+            opacity: .5;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+        .nav-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid rgba(244, 239, 225, .35);
+            background: rgba(244, 239, 225, .08);
+            color: var(--paper);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background .2s, transform .15s;
+            user-select: none;
+        }
+        .nav-btn:hover {
+            background: rgba(244, 239, 225, .18);
+        }
+        .nav-btn:active {
+            transform: scale(.92);
+        }
+
+        .progress {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            color: var(--gold-soft);
+            letter-spacing: .08em;
+            min-width: 64px;
+            text-align: center;
+        }
+
+        .dots {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 340px;
+        }
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(244, 239, 225, .25);
+            cursor: pointer;
+            transition: background .2s, transform .2s;
+        }
+        .dot.active {
+            background: var(--gold);
+            transform: scale(1.3);
+        }
+
+        @media (max-width: 420px) {
+            .stage {
+                height: 300px;
+            }
+            .headword {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="deck-wrap">
+        <div class="deck-header">
+            <div class="eyebrow">Sổ tay từ vựng · Science &amp; Society</div>
+            <h1>Vocabulary Ledger</h1>
+        </div>
+
+        <div class="stage">
+            <div class="stack-deco d2"></div>
+            <div class="stack-deco d1"></div>
+            <div class="card" id="card">
+                <div class="face face-front">
+                    <div class="card-index" id="idxFront"></div>
+                    <div class="pos-stamp" id="posFront"></div>
+                    <div class="front-main">
+                        <div class="headword" id="wordFront"></div>
+                        <div class="ipa" id="ipaFront"></div>
+                    </div>
+                    <div class="flip-hint">chạm để xem nghĩa</div>
+                </div>
+                <div class="face face-back">
+                    <div class="card-index" id="idxBack"></div>
+                    <div class="pos-stamp" id="posBack"></div>
+                    <div class="back-main">
+                        <div class="word-again" id="wordBack"></div>
+                        <div class="meaning-vi" id="meaningBack"></div>
+                        <div class="example" id="exampleBack"></div>
+                        <div class="example-vi" id="exampleViBack"></div>
+                    </div>
+                    <div class="flip-hint">chạm để quay lại</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="nav-btn" id="prevBtn">&#8592;</div>
+            <div class="progress" id="progress"></div>
+            <div class="nav-btn" id="nextBtn">&#8594;</div>
+        </div>
+
+        <div class="dots" id="dots"></div>
+    </div>
+
+    <script>
+        const data = [{
+            word: "Regard",
+            pos: "v / n",
+            ipa: "/rɪˈɡɑːrd/",
+            vi: "Coi, xem như; sự quan tâm",
+            ex: "She is highly regarded as a leader in her field.",
+            exVi: "Cô ấy được đánh giá cao như một nhà lãnh đạo trong lĩnh vực của mình."
+        }, {
+            word: "Criticize",
+            pos: "v",
+            ipa: "/ˈkrɪt.ɪ.saɪz/",
+            vi: "Phê bình, chỉ trích",
+            ex: "It's easy to criticize, but harder to offer solutions.",
+            exVi: "Thật dễ dàng để chỉ trích, nhưng khó hơn để đưa ra giải pháp."
+        }, {
+            word: "Conservation",
+            pos: "n",
+            ipa: "/ˌkɑːn.sərˈveɪ.ʃən/",
+            vi: "Sự bảo tồn, gìn giữ",
+            ex: "Wildlife conservation is crucial for biodiversity.",
+            exVi: "Bảo tồn động vật hoang dã là rất quan trọng cho đa dạng sinh học."
+        }, {
+            word: "Staff",
+            pos: "n",
+            ipa: "/stæf/",
+            vi: "Nhân viên, đội ngũ",
+            ex: "The staff at the hospital are very dedicated.",
+            exVi: "Đội ngũ nhân viên tại bệnh viện rất tận tâm."
+        }, {
+            word: "Genetic",
+            pos: "adj",
+            ipa: "/dʒəˈnet.ɪk/",
+            vi: "Thuộc về di truyền",
+            ex: "Genetic disorders can be inherited from parents.",
+            exVi: "Các rối loạn di truyền có thể được di truyền từ cha mẹ."
+        }, {
+            word: "Diversity",
+            pos: "n",
+            ipa: "/daɪˈvɜːr.sə.ti/",
+            vi: "Sự đa dạng",
+            ex: "Cultural diversity enriches our community.",
+            exVi: "Sự đa dạng văn hóa làm phong phú cộng đồng của chúng ta."
+        }, {
+            word: "Population",
+            pos: "n",
+            ipa: "/ˌpɑːp.jəˈleɪ.ʃən/",
+            vi: "Dân số, quần thể",
+            ex: "The world's population continues to grow rapidly.",
+            exVi: "Dân số thế giới tiếp tục tăng nhanh."
+        }, {
+            word: "Release",
+            pos: "v / n",
+            ipa: "/rɪˈliːs/",
+            vi: "Phóng thích, phát hành; sự thả",
+            ex: "The company will release a new product next month.",
+            exVi: "Công ty sẽ phát hành sản phẩm mới vào tháng tới."
+        }, {
+            word: "Eventual",
+            pos: "adj",
+            ipa: "/ɪˈven.tʃu.əl/",
+            vi: "Cuối cùng, sau cùng",
+            ex: "Their hard work led to eventual success.",
+            exVi: "Sự làm việc chăm chỉ của họ đã dẫn đến thành công cuối cùng."
+        }, {
+            word: "Contribute",
+            pos: "v",
+            ipa: "/kənˈtrɪb.juːt/",
+            vi: "Đóng góp, góp phần",
+            ex: "Everyone should contribute to protecting the environment.",
+            exVi: "Mọi người nên đóng góp vào việc bảo vệ môi trường."
+        }];
+
+        let i = 0;
+        let flipped = false;
+
+        const card = document.getElementById('card');
+        const dotsEl = document.getElementById('dots');
+
+        data.forEach((_, idx) => {
+            const d = document.createElement('div');
+            d.className = 'dot' + (idx === 0 ? ' active' : '');
+            d.addEventListener('click', () => { i = idx;
+                flipped = false;
+                render(); });
+            dotsEl.appendChild(d);
+        });
+
+        function render() {
+            const item = data[i];
+            document.getElementById('idxFront').textContent = (i + 1).toString().padStart(2, '0') + ' / ' + data.length;
+            document.getElementById('idxBack').textContent = (i + 1).toString().padStart(2, '0') + ' / ' + data.length;
+            document.getElementById('posFront').textContent = item.pos;
+            document.getElementById('posBack').textContent = item.pos;
+            document.getElementById('wordFront').textContent = item.word;
+            document.getElementById('ipaFront').textContent = item.ipa;
+            document.getElementById('wordBack').textContent = item.word + '  ' + item.ipa;
+            document.getElementById('meaningBack').textContent = item.vi;
+            document.getElementById('exampleBack').textContent = item.ex;
+            document.getElementById('exampleViBack').textContent = item.exVi;
+            document.getElementById('progress').textContent = (i + 1) + ' / ' + data.length;
+            card.classList.toggle('flipped', flipped);
+
+            [...dotsEl.children].forEach((d, idx) => d.classList.toggle('active', idx === i));
+        }
+
+        card.addEventListener('click', () => {
+            flipped = !flipped;
+            card.classList.toggle('flipped', flipped);
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            i = (i + 1) % data.length;
+            flipped = false;
+            render();
+        });
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            i = (i - 1 + data.length) % data.length;
+            flipped = false;
+            render();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') document.getElementById('nextBtn').click();
+            if (e.key === 'ArrowLeft') document.getElementById('prevBtn').click();
+            if (e.key === ' ') { e.preventDefault();
+                card.click(); }
+        });
+
+        render();
+    </script>
+</body>
+</html>
